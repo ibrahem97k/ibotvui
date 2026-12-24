@@ -1,21 +1,464 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ckb" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>IBO IPTV4K — پەخشی ڕاستەوخۆی تەلەفزیۆن</title>
-    <meta name="description" content="پەخشی ڕاستەوخۆی کەنالەکانی تەلەفزیۆن بۆ مۆبایل و سمارت تیڤی لەگەڵ بەڕێوەبردنی ئیشتراک و چالاککردنی خێرای ئامێرەکان." />
-    <meta property="og:title" content="IBO IPTV4K — پەخشی ڕاستەوخۆی تەلەفزیۆن" />
-    <meta property="og:description" content="پەخشی ڕاستەوخۆی کەنالەکانی تەلەفزیۆن بۆ مۆبایل و سمارت تیڤی." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0B0F14" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  </head>
-  <body class="bg-[#0B0F14] text-[#F1F5F9] antialiased selection:bg-[#D99B26]/30 selection:text-[#FDE68A]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBO IPTV 4K — Kurdistan Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg-dark: #040a18;
+      --bg-navy: #0a1b3a;
+      --card: rgba(11, 28, 59, 0.82);
+      --card-2: rgba(16, 40, 84, 0.94);
+      --gold: #f5b82e;
+      --gold-soft: rgba(245, 184, 46, 0.24);
+      --cyan: #22d3ee;
+      --line: rgba(245, 184, 46, 0.26);
+      --text: #f8fafc;
+      --muted: #9fb4cf;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 480px at 50% -8%, rgba(245, 184, 46, 0.16), transparent 60%),
+        radial-gradient(800px 460px at 90% 10%, rgba(34, 211, 238, 0.14), transparent 60%),
+        linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-dark) 100%);
+    }
+
+    /* Kurdistan Flag Ribbon at Top */
+    .flag-ribbon {
+      height: 12px;
+      display: grid;
+      grid-template-rows: 1fr 1fr 1fr;
+      width: 100%;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+    .flag-ribbon .r { background: #d62828; }
+    .flag-ribbon .w { background: #ffffff; }
+    .flag-ribbon .g { background: #1e8e3e; }
+
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 13px 22px;
+      background: rgba(4, 10, 24, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .flag-badge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: 14px;
+      background: var(--card-2); border: 1px solid var(--gold-soft);
+    }
+    .flag-badge svg { width: 38px; height: 26px; border-radius: 5px; flex-shrink: 0; }
+    .tag-4k {
+      padding: 4px 8px; border-radius: 8px; font-weight: 900; font-size: 12px;
+      background: linear-gradient(135deg, var(--gold), #fde68a); color: #171204;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+    .chip {
+      padding: 7px 12px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line); color: var(--muted);
+    }
+    .chip strong { color: var(--text); }
+
+    input, select, button {
+      font: inherit; color: var(--text);
+      background: var(--card-2); border: 1px solid var(--line);
+      border-radius: 12px; padding: 9px 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    button { cursor: pointer; font-weight: 700; transition: 0.16s ease; }
+    button:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #fbbf24);
+      color: #161103; border: none;
+    }
+
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 22px; }
+    .stage { display: grid; grid-template-columns: 1.75fr 0.85fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 980px) { .stage { grid-template-columns: 1fr; } }
+
+    .player-card {
+      position: relative; border-radius: 20px; overflow: hidden;
+      background: #000; border: 1px solid var(--line);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+      aspect-ratio: 16 / 9;
+    }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    .now-playing {
+      position: absolute; top: 14px; right: 14px; z-index: 12;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(4, 10, 24, 0.85); border: 1px solid var(--gold-soft); color: var(--gold);
+    }
+    .sat-drawer {
+      position: absolute; inset: 0 0 0 auto; width: min(330px, 86%); z-index: 20;
+      background: rgba(7, 19, 43, 0.96); backdrop-filter: blur(16px);
+      border-left: 1px solid var(--line); padding: 14px; overflow-y: auto; display: none;
+    }
+    .sat-drawer.open { display: block; }
+    .sat-row {
+      display: flex; gap: 10px; align-items: center; padding: 10px;
+      border-radius: 12px; margin-bottom: 8px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid transparent;
+    }
+    .sat-row:hover, .sat-row.active { border-color: var(--gold); background: rgba(245, 184, 46, 0.14); }
+
+    .side-card {
+      border-radius: 20px; padding: 18px;
+      background: var(--card); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .tv-remote { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      padding: 12px; border-radius: 14px;
+      background: rgba(4, 10, 24, 0.55); border: 1px solid rgba(245, 184, 46, 0.16);
+    }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab.active { background: var(--gold); color: #161103; border-color: transparent; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .tile {
+      border-radius: 18px; padding: 12px;
+      background: var(--card); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 10px; transition: 0.16s ease;
+    }
+    .tile:hover { transform: translateY(-3px); border-color: var(--gold); }
+    .thumb {
+      width: 100%; height: 120px; border-radius: 13px; object-fit: cover;
+      background: linear-gradient(135deg, #0e244c, #071329);
+      display: grid; place-items: center; font-weight: 900; color: var(--gold);
+    }
+    .tile-foot { display: flex; gap: 6px; margin-top: auto; }
+    .tile-foot .play-btn { flex: 1; }
+
+    .lock-card, .admin-card {
+      margin-top: 22px; border-radius: 20px; padding: 22px;
+      background: var(--card); border: 1px solid var(--line);
+    }
+    .admin-card { display: none; }
+    .admin-card.open { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: right; }
+
+    footer {
+      text-align: center; color: var(--muted); padding: 28px 16px;
+      border-top: 1px solid var(--line); margin-top: 36px; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="flag-ribbon" aria-hidden="true">
+    <div class="r"></div>
+    <div class="w"></div>
+    <div class="g"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="flag-badge">
+        <svg viewBox="0 0 36 24" role="img" aria-label="ئاڵای کوردستان">
+          <rect width="36" height="8" y="0" fill="#d62828" />
+          <rect width="36" height="8" y="8" fill="#ffffff" />
+          <rect width="36" height="8" y="16" fill="#1e8e3e" />
+          <circle cx="18" cy="12" r="4.2" fill="#f5b82e" />
+        </svg>
+        <span class="tag-4k">4K</span>
+      </div>
+      <div>
+        <div style="font-size:18px;font-weight:900;">IBO IPTV 4K</div>
+        <div style="font-size:12px;color:var(--muted);">ID: <span id="deviceId">-</span></div>
+      </div>
+    </div>
+    <div class="chips">
+      <div class="chip">کات و بەروار: <strong id="clockText">--</strong></div>
+      <div class="chip">سەردانیکەر: <strong id="onlineNum">1</strong></div>
+      <div class="chip" id="subBadge">پشکنین...</div>
+      <button onclick="openAdmin()">ئەدمین</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="lockBox" class="lock-card" style="display:none;text-align:center;max-width:560px;margin:30px auto;">
+      <h2>چالاککردنی ئامێر</h2>
+      <p style="color:var(--muted);">بۆ کۆدی تێست، 1 مانگی، 3 مانگی، 6 مانگی، یان 1 ساڵی پەیوەندی بکە بە <strong>07701056497</strong>.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0;">
+        <input id="codeInput" placeholder="کۆدی چالاککردن" />
+        <button class="btn-gold" onclick="activateCode()">چالاککردن</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://wa.me/9647701056497" target="_blank"><button>واتسئەپ</button></a>
+        <a href="tel:07701056497"><button>پەیوەندی</button></a>
+      </div>
+    </section>
+
+    <section id="mainView">
+      <div class="stage">
+        <div class="player-card" tabindex="0">
+          <div class="now-playing" id="nowPlaying">ئامادەیە بۆ پەخش</div>
+          <video id="video" controls playsinline></video>
+          <aside id="satDrawer" class="sat-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong>خشتەی کەناڵەکان (OK)</strong>
+              <button onclick="toggleDrawer(false)">✕</button>
+            </div>
+            <div id="satRows"></div>
+          </aside>
+        </div>
+
+        <aside class="side-card">
+          <div style="font-weight:800;font-size:15px;color:var(--gold);">کۆنتڕۆڵی خێرای Smart TV</div>
+          <div class="tv-remote">
+            <button onclick="stepChannel(-1)">◀ پێشوو</button>
+            <button class="btn-gold" onclick="toggleDrawer()">OK لیست</button>
+            <button onclick="stepChannel(1)">داهاتوو ▶</button>
+          </div>
+          <div class="stat-box">
+            <div style="font-size:12px;color:var(--muted);">ژمارەی کەناڵەکان</div>
+            <div style="font-size:20px;font-weight:900;" id="chanCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div style="font-size:12px;color:var(--muted);">پشتگیری</div>
+            <div style="font-size:13px;">Forever • Xtream • M3U • 4K VOD</div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="channels" onclick="setTab('channels')">کەناڵەکان</button>
+          <button class="tab" data-tab="movies" onclick="setTab('movies')">فیلمی 4K</button>
+          <button class="tab" data-tab="series" onclick="setTab('series')">دراما</button>
+        </div>
+        <input id="searchBox" placeholder="گەڕان بەناوی کەناڵ یان فیلم..." oninput="renderGrid()" />
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="adminBox" class="admin-card">
+      <h3>پانێڵی بەڕێوەبردن</h3>
+      <div class="form-grid">
+        <input id="titleIn" placeholder="ناو" />
+        <select id="typeIn">
+          <option value="channels">کەناڵ</option>
+          <option value="movies">فیلم</option>
+          <option value="series">دراما</option>
+        </select>
+        <input id="logoIn" placeholder="لینکی لۆگۆ" />
+        <input id="urlIn" placeholder="لینکی پەخش (.m3u8 / .mp4)" />
+      </div>
+      <button class="btn-gold" onclick="addEntry()">زیادکردن</button>
+
+      <h4 style="margin-top:18px;">هاوردەکردن (M3U / فایل / Xtream / Forever)</h4>
+      <div class="form-grid">
+        <input id="m3uUrlIn" placeholder="لینکی M3U" />
+        <input id="m3uFileIn" type="file" accept=".m3u,.m3u8" onchange="readM3uFile(event)" />
+        <input id="xtreamIn" placeholder="Xtream Server" />
+        <input id="foreverIn" placeholder="Forever Code" />
+      </div>
+      <button onclick="fetchM3u()">هاوردەکردنی M3U</button>
+
+      <h4 style="margin-top:18px;">کۆدی چالاککردن</h4>
+      <div class="form-grid">
+        <select id="planIn">
+          <option value="test">تێست (1 ڕۆژ)</option>
+          <option value="1m">1 مانگی</option>
+          <option value="3m">3 مانگی</option>
+          <option value="6m">6 مانگی</option>
+          <option value="1y">1 ساڵی</option>
+        </select>
+        <button class="btn-gold" onclick="makeCode()">دروستکردنی کۆد</button>
+      </div>
+      <table>
+        <thead><tr><th>کۆد</th><th>پلان</th><th>ماوە</th></tr></thead>
+        <tbody id="codesBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    IBO IPTV 4K — 07701056497 | Snapchat: <strong>ibrahemn.qader</strong>
+  </footer>
+
+  <script>
+    const ADMIN_PASS = "IBib1997";
+    const DAYS = { test: 1, "1m": 30, "3m": 90, "6m": 180, "1y": 365 };
+    const db = JSON.parse(localStorage.getItem("ibo_kurd_v1") || "null") || {
+      deviceId: "IBO-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+      until: Date.now() + 86400000,
+      codes: [],
+      channels: [{ id: "1", title: "Kurdistan 24 Demo", logo: "", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }],
+      movies: [],
+      series: []
+    };
+    let tab = "channels", activeChanIdx = 0, hls = null;
+
+    const save = () => localStorage.setItem("ibo_kurd_v1", JSON.stringify(db));
+
+    function tickClock() {
+      document.getElementById("clockText").textContent = new Date().toLocaleString("ku-IQ");
+    }
+
+    function checkSub() {
+      const ok = Date.now() < db.until;
+      document.getElementById("lockBox").style.display = ok ? "none" : "block";
+      document.getElementById("mainView").style.display = ok ? "block" : "none";
+      document.getElementById("subBadge").innerHTML = ok
+        ? `چالاک: <strong>${new Date(db.until).toLocaleDateString("ku-IQ")}</strong>`
+        : `<strong style="color:#f87171">بەسەرچووە</strong>`;
+    }
+
+    function activateCode() {
+      const v = document.getElementById("codeInput").value.trim();
+      const hit = db.codes.find(c => c.code === v);
+      if (!hit) return alert("کۆدەکە هەڵەیە");
+      db.until = Date.now() + hit.days * 86400000;
+      save(); checkSub();
+    }
+
+    function openAdmin() {
+      const box = document.getElementById("adminBox");
+      if (box.classList.contains("open")) return box.classList.remove("open");
+      if (prompt("پاسۆرد:") === ADMIN_PASS) { box.classList.add("open"); renderCodes(); }
+      else alert("پاسۆرد هەڵەیە");
+    }
+
+    function makeCode() {
+      const plan = document.getElementById("planIn").value;
+      db.codes.push({ code: "IBO-" + Math.random().toString(36).slice(2, 8).toUpperCase(), plan, days: DAYS[plan] });
+      save(); renderCodes();
+    }
+
+    function renderCodes() {
+      document.getElementById("codesBody").innerHTML = db.codes.map(c =>
+        `<tr><td>${c.code}</td><td>${c.plan}</td><td>${c.days} ڕۆژ</td></tr>`
+      ).join("");
+    }
+
+    function setTab(t) {
+      tab = t;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+      renderGrid();
+    }
+
+    function addEntry() {
+      const title = document.getElementById("titleIn").value.trim();
+      const type = document.getElementById("typeIn").value;
+      const logo = document.getElementById("logoIn").value.trim();
+      const url = document.getElementById("urlIn").value.trim();
+      if (!title || !url) return alert("ناو و لینک پێویستن");
+      db[type].push({ id: String(Date.now()), title, logo, url });
+      save(); renderGrid();
+    }
+
+    function parseM3u(text) {
+      let title = "", logo = "";
+      for (const raw of text.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (line.startsWith("#EXTINF")) {
+          const m = line.match(/tvg-logo="([^"]*)"/i);
+          logo = m ? m[1] : "";
+          title = line.split(",").pop().trim() || "Channel";
+        } else if (line && !line.startsWith("#")) {
+          db.channels.push({ id: String(Math.random()), title, logo, url: line });
+          title = ""; logo = "";
+        }
+      }
+      save(); renderGrid();
+    }
+
+    async function fetchM3u() {
+      const u = document.getElementById("m3uUrlIn").value.trim();
+      if (!u) return;
+      try { parseM3u(await (await fetch(u)).text()); }
+      catch { alert("خوێندنەوەی M3U سەرکەوتوو نەبوو"); }
+    }
+
+    function readM3uFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => parseM3u(String(r.result || ""));
+      r.readAsText(f);
+    }
+
+    function move(i, d) {
+      const arr = db[tab];
+      const j = i + d;
+      if (j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      save(); renderGrid();
+    }
+
+    function play(item, idx = 0) {
+      if (tab === "channels") activeChanIdx = idx;
+      document.getElementById("nowPlaying").textContent = "پەخش دەبێت: " + item.title;
+      const v = document.getElementById("video");
+      if (hls) { hls.destroy(); hls = null; }
+      if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        hls = new Hls(); hls.loadSource(item.url); hls.attachMedia(v);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
+      } else { v.src = item.url; v.play().catch(() => {}); }
+    }
+
+    function stepChannel(d) {
+      if (!db.channels.length) return;
+      activeChanIdx = (activeChanIdx + d + db.channels.length) % db.channels.length;
+      play(db.channels[activeChanIdx], activeChanIdx);
+    }
+
+    function toggleDrawer(force) {
+      const el = document.getElementById("satDrawer");
+      const open = typeof force === "boolean" ? force : !el.classList.contains("open");
+      el.classList.toggle("open", open);
+      document.getElementById("satRows").innerHTML = db.channels.map((c, i) =>
+        `<div class="sat-row ${i === activeChanIdx ? "active" : ""}" onclick="play(db.channels[${i}],${i});toggleDrawer(false)">
+          <strong>${i + 1}.</strong> <span>${c.title}</span>
+        </div>`
+      ).join("");
+    }
+
+    function renderGrid() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase();
+      const arr = (db[tab] || []).filter(x => x.title.toLowerCase().includes(q));
+      document.getElementById("chanCount").textContent = String(db.channels.length);
+      document.getElementById("grid").innerHTML = arr.map((item, i) => `
+        <div class="tile">
+          ${item.logo ? `<img class="thumb" src="${item.logo}" alt="${item.title}" />` : `<div class="thumb">4K</div>`}
+          <strong>${item.title}</strong>
+          <div class="tile-foot">
+            <button class="btn-gold play-btn" onclick="play(db[tab][${i}],${i})">پەخش</button>
+            <button onclick="move(${i},-1)">↑</button>
+            <button onclick="move(${i},1)">↓</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Enter" && document.activeElement.closest(".player-card")) {
+        e.preventDefault(); toggleDrawer();
+      }
+    });
+
+    document.getElementById("deviceId").textContent = db.deviceId;
+    document.getElementById("onlineNum").textContent = String(Math.floor(Math.random() * 14) + 2);
+    tickClock(); setInterval(tickClock, 1000);
+    checkSub(); renderGrid();
+  </script>
+</body>
 </html>
